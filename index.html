@@ -3,198 +3,171 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ClausePilot | AI Contract Negotiation Co-pilot</title>
+<title>ClausePilot | AI Contract Negotiation</title>
+<script src="https://cloudflare.com"></script>
+<script src="https://cloudflare.com"></script>
+<script src="https://unpkg.com"></script>
 <style>
-  :root { --primary: #0f172a; --accent: #2563eb; --bg: #f8fafc; --card: #ffffff; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg); color: #0f172a; margin: 0; padding: 20px; }
-  .container { max-width: 960px; margin: 0 auto; }
-  .header { background: var(--primary); color: white; padding: 24px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
-  .lang-btn { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.3); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-weight: bold; }
-  .upload-box { background: white; padding: 24px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 20px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 16px; }
+  body { font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; padding: 20px; }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  .top { background: #0f172a; color: #fff; padding: 22px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .panel { background: #fff; padding: 22px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.1); margin-bottom: 18px; }
+  .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 14px; }
   label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px; }
-  input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; background: #fff; }
-  .btn-main { width: 100%; background: var(--accent); color: white; border: none; padding: 14px; font-size: 16px; font-weight: bold; border-radius: 8px; cursor: pointer; }
-  .btn-main:disabled { background: #94a3b8; }
-  .toolbar { display: none; gap: 12px; margin-bottom: 20px; flex-wrap: wrap; }
-  .btn-action { background: #0f172a; color: white; border: none; padding: 12px 18px; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 14px; }
-  .btn-docx { background: #1d4ed8; }
-  .loader { display: none; text-align: center; padding: 20px; font-weight: bold; color: var(--accent); }
-  .card { background: white; border-radius: 12px; padding: 20px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-inline-start: 6px solid #dc2626; }
-  .card.expected { border-inline-start-color: #f59e0b; }
-  .tag { display: inline-block; padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: bold; margin-bottom: 8px; }
-  .tag-prot { background: #fee2e2; color: #991b1b; }
-  .tag-exp { background: #fef3c7; color: #92400e; }
-  .box { background: #f1f5f9; padding: 14px; border-radius: 8px; margin-top: 10px; }
-  .box-head { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 13px; margin-bottom: 8px; color: #334155; }
-  .btn-copy { background: #334155; color: white; border: none; padding: 5px 12px; border-radius: 6px; cursor: pointer; font-size: 12px; }
-  pre { white-space: pre-wrap; font-family: inherit; margin: 0; font-size: 14px; line-height: 1.6; }
+  input, select { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; box-sizing: border-box; }
+  .btn { background: #2563eb; color: #fff; border: none; padding: 13px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; }
+  .btn:disabled { background: #94a3b8; }
+  .bar { display: none; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .card { background: #fff; padding: 18px; border-radius: 12px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.1); border-inline-start: 5px solid #dc2626; }
+  .card.exp { border-inline-start-color: #f59e0b; }
+  .box { background: #f1f5f9; padding: 12px; border-radius: 8px; margin-top: 10px; }
+  .head { display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 13px; margin-bottom: 6px; }
+  .cp { background: #334155; color: #fff; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; }
+  pre { white-space: pre-wrap; font-family: inherit; margin: 0; font-size: 14px; line-height: 1.5; }
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="header">
+<div class="wrap">
+  <div class="top">
     <div>
-      <h1 id="t_title" style="margin:0 0 6px 0;">⚖️ ClausePilot — AI Contract Negotiation Co-pilot</h1>
-      <p id="t_sub" style="margin:0; color:#cbd5e1; font-size:14px;">Upload any contract (PDF, DOCX, TXT) to detect risks, generate model redlines, and export ready-to-send negotiation emails.</p>
+      <h2 id="title" style="margin:0 0 4px 0;">⚖️ ClausePilot — Contract Co-pilot</h2>
+      <small id="sub" style="color:#cbd5e1;">Upload PDF, DOCX, or TXT to audit risks, get redlines, and export Word reports.</small>
     </div>
-    <button class="lang-btn" onclick="toggleLang()" id="langBtn">العربية</button>
+    <button class="cp" onclick="flipLang()" id="lbtn" style="padding:8px 14px;">العربية</button>
   </div>
 
-  <div class="upload-box">
-    <div class="grid">
+  <div class="panel">
+    <div class="row">
+      <div><label id="l1">1. Contract File:</label><input type="file" id="file" accept=".pdf,.docx,.txt,.md"></div>
       <div>
-        <label id="t_f1">1. Upload Contract File:</label>
-        <input type="file" id="contractFile" accept=".pdf,.docx,.txt,.md">
-      </div>
-      <div>
-        <label id="t_f2">2. Contract Playbook Type:</label>
-        <select id="presetSelect">
-          <option value="freelance">Freelance / Independent Contractor</option>
-          <option value="saas">SaaS / Software Agreement</option>
-          <option value="employment">Employment Agreement</option>
-          <option value="general">General Commercial Contract</option>
+        <label id="l2">2. Playbook Preset:</label>
+        <select id="preset">
+          <option value="freelance">Freelance / Contractor</option>
+          <option value="saas">SaaS / Software</option>
+          <option value="employment">Employment</option>
+          <option value="general">General Commercial</option>
         </select>
       </div>
       <div>
-        <label id="t_f3">3. Your Role & Negotiation Tone:</label>
-        <select id="toneSelect">
-          <option value="Contractor / Vendor - Collaborative & Polite">Contractor / Vendor (Polite & Collaborative)</option>
-          <option value="Client / Buyer - Firm & Protective">Client / Buyer (Firm & Protective)</option>
-          <option value="Balanced Commercial - Professional">Balanced Commercial (Neutral)</option>
+        <label id="l3">3. Role & Tone:</label>
+        <select id="tone">
+          <option value="Contractor - Polite & Collaborative">Contractor (Polite)</option>
+          <option value="Client - Firm & Protective">Client (Firm)</option>
+          <option value="Balanced - Professional">Balanced (Neutral)</option>
         </select>
       </div>
     </div>
-    <button class="btn-main" id="analyzeBtn" onclick="analyze()">🔍 Analyze Contract & Build Negotiation Pack</button>
-    <div class="loader" id="loader">⏳ Auditing contract clauses & drafting negotiation strategy...</div>
+    <button class="btn" id="runBtn" onclick="runAudit()" style="width:100%;">🔍 Analyze Contract</button>
+    <p id="spin" style="display:none; text-align:center; color:#2563eb; font-weight:bold;">⏳ Analyzing contract...</p>
   </div>
 
-  <div class="toolbar" id="toolbar">
-    <button class="btn-action btn-docx" onclick="downloadDocx()">📥 Download DOCX with Redlines</button>
-    <button class="btn-action" onclick="copyEmailTop(this)">✉️ Copy Full Negotiation Email</button>
+  <div class="bar" id="bar">
+    <button class="btn" onclick="saveDocx()">📥 Download DOCX</button>
+    <button class="btn" style="background:#0f172a;" onclick="cpText(this, reportData?.summary_email)">✉️ Copy Email</button>
   </div>
-
-  <div id="results"></div>
+  <div id="out"></div>
 </div>
 
 <script>
-let currentLang = 'en';
-let lastResult = null;
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+let lang = 'en', reportData = null;
 
-const i18n = {
-  en: {
-    btn: "العربية", title: "⚖️ ClausePilot — AI Contract Negotiation Co-pilot",
-    sub: "Upload any contract (PDF, DOCX, TXT) to detect risks, generate model redlines, and export ready-to-send negotiation emails.",
-    f1: "1. Upload Contract File:", f2: "2. Contract Playbook Type:", f3: "3. Your Role & Negotiation Tone:",
-    run: "🔍 Analyze Contract & Build Negotiation Pack",
-    prot: "🔴 Missing Protection (Must Request)", exp: "🟡 Expected by Counterparty (Backup Position)",
-    clauseLbl: "📄 Model Replacement Clause:", argLbl: "💬 Negotiation Argument:", copy: "📋 Copy"
-  },
-  ar: {
-    btn: "English", title: "⚖️ مساعد التفاوض القانوني الذكي (ClausePilot)",
-    sub: "ارفع عقدك (PDF, DOCX, TXT) لاكتشاف المخاطر، توليد بنود بديلة، وتصدير ملف Word ورسالة تفاوض جاهزة.",
-    f1: "1. اختر ملف العقد:", f2: "2. نوع العقد وقواعد المراجعة:", f3: "3. صفتك ونبرة التفاوض:",
-    run: "🔍 تحليل العقد وتجهيز حقيبة التفاوض",
-    prot: "🔴 بند حماية مفقود (يجب طلبه لحمايتك)", exp: "🟡 بند قد يتوقعه الطرف الآخر (صيغة احتياطية)",
-    clauseLbl: "📄 النص القانوني البديل:", argLbl: "💬 حجة التفاوض:", copy: "📋 نسخ"
+function flipLang() {
+  lang = lang === 'en' ? 'ar' : 'en';
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('lbtn').innerText = lang === 'en' ? 'العربية' : 'English';
+  document.getElementById('title').innerText = lang === 'en' ? '⚖️ ClausePilot — Contract Co-pilot' : '⚖️ مساعد التفاوض القانوني الذكي';
+  document.getElementById('runBtn').innerText = lang === 'en' ? '🔍 Analyze Contract' : '🔍 تحليل العقد وتجهيز التعديلات';
+}
+
+function cpText(btn, txt) {
+  if (!txt) return;
+  navigator.clipboard.writeText(txt);
+  const old = btn.innerText; btn.innerText = '✓';
+  setTimeout(() => btn.innerText = old, 1500);
+}
+
+async function readFile(f) {
+  const ext = f.name.split('.').pop().toLowerCase();
+  const buf = await f.arrayBuffer();
+  if (ext === 'pdf') {
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+    let out = '';
+    for (let i = 1; i <= pdf.numPages; i++) {
+      const page = await pdf.getPage(i);
+      const content = await page.getTextContent();
+      out += content.items.map(s => s.str).join(' ') + '\n';
+    }
+    return out;
   }
-};
-
-function toggleLang() {
-  currentLang = currentLang === 'en' ? 'ar' : 'en';
-  document.documentElement.lang = currentLang;
-  document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
-  const t = i18n[currentLang];
-  document.getElementById('langBtn').innerText = t.btn;
-  document.getElementById('t_title').innerText = t.title;
-  document.getElementById('t_sub').innerText = t.sub;
-  document.getElementById('t_f1').innerText = t.f1;
-  document.getElementById('t_f2').innerText = t.f2;
-  document.getElementById('t_f3').innerText = t.f3;
-  document.getElementById('analyzeBtn').innerText = t.run;
+  if (ext === 'docx') {
+    const res = await mammoth.extractRawText({ arrayBuffer: buf });
+    return res.value;
+  }
+  return new TextDecoder().decode(buf);
 }
 
-function copyText(btn, text) {
-  navigator.clipboard.writeText(text);
-  const old = btn.innerText;
-  btn.innerText = "✓ Copied!";
-  btn.style.background = "#16a34a";
-  setTimeout(() => { btn.innerText = old; btn.style.background = "#334155"; }, 2000);
-}
-
-function copyEmailTop(btn) {
-  if (lastResult && lastResult.summary_email) copyText(btn, lastResult.summary_email);
-}
-
-async function downloadDocx() {
-  if (!lastResult) return;
-  const res = await fetch('/export-docx', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(lastResult)
+async function saveDocx() {
+  if (!reportData) return;
+  const { Document, Packer, Paragraph, HeadingLevel } = window.docx;
+  const children = [new Paragraph({ text: "Contract Negotiation Pack", heading: HeadingLevel.TITLE })];
+  (reportData.negotiation_items || []).forEach((it, idx) => {
+    children.push(new Paragraph({ text: `${idx + 1}. ${it.clause_name} (Risk: ${it.risk_score}/10)`, heading: HeadingLevel.HEADING_1 }));
+    children.push(new Paragraph({ text: `Issue: ${it.issue_summary}` }));
+    children.push(new Paragraph({ text: `Proposed Clause: ${it.model_clause}` }));
+    children.push(new Paragraph({ text: `Argument: ${it.negotiation_argument}` }));
   });
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
+  if (reportData.summary_email) {
+    children.push(new Paragraph({ text: "Negotiation Email", heading: HeadingLevel.HEADING_1 }));
+    children.push(new Paragraph({ text: reportData.summary_email }));
+  }
+  const doc = new Document({ sections: [{ children }] });
+  const blob = await Packer.toBlob(doc);
   const a = document.createElement('a');
-  a.href = url; a.download = 'Negotiation_Redline_Pack.docx'; a.click();
+  a.href = URL.createObjectURL(blob); a.download = 'Redline_Pack.docx'; a.click();
 }
 
-async function analyze() {
-  const file = document.getElementById('contractFile').files[0];
-  if (!file) return alert("Please select a contract file first!");
-  const btn = document.getElementById('analyzeBtn');
-  const loader = document.getElementById('loader');
-  const results = document.getElementById('results');
-  btn.disabled = true; loader.style.display = 'block'; results.innerHTML = '';
-  document.getElementById('toolbar').style.display = 'none';
-
-  const fd = new FormData();
-  fd.append('file', file);
-  fd.append('preset', document.getElementById('presetSelect').value);
-  fd.append('tone', document.getElementById('toneSelect').value);
+async function runAudit() {
+  const f = document.getElementById('file').files[0];
+  if (!f) return alert('Select a file first');
+  const btn = document.getElementById('runBtn'), spin = document.getElementById('spin'), out = document.getElementById('out');
+  btn.disabled = true; spin.style.display = 'block'; out.innerHTML = '';
+  document.getElementById('bar').style.display = 'none';
 
   try {
-    const res = await fetch('/analyze', { method: 'POST', body: fd });
+    const text = await readFile(f);
+    const res = await fetch('/analyze', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text, preset: document.getElementById('preset').value, tone: document.getElementById('tone').value })
+    });
     const data = await res.json();
     if (data.error) throw new Error(data.error);
-    lastResult = data;
-    document.getElementById('toolbar').style.display = 'flex';
-    const t = i18n[currentLang];
+    reportData = data;
+    document.getElementById('bar').style.display = 'flex';
 
     let html = '';
-    (data.negotiation_items || []).forEach((item, i) => {
-      const isExp = item.category === 'expected';
-      html += `<div class="card ${isExp ? 'expected' : ''}">
-        <span class="tag ${isExp ? 'tag-exp' : 'tag-prot'}">${isExp ? t.exp : t.prot}</span>
-        <h3 style="margin:4px 0 8px 0;">${i+1}. ${item.clause_name} (Risk: ${item.risk_score}/10)</h3>
-        <p style="margin-top:0; color:#334155;">${item.issue_summary}</p>
-        <div class="box">
-          <div class="box-head"><span>${t.clauseLbl}</span><button class="btn-copy" onclick="copyText(this, document.getElementById('c_${i}').innerText)">${t.copy}</button></div>
-          <pre id="c_${i}">${item.model_clause}</pre>
-        </div>
-        <div class="box" style="background:#f0fdf4;">
-          <div class="box-head"><span>${t.argLbl}</span><button class="btn-copy" onclick="copyText(this, document.getElementById('a_${i}').innerText)">${t.copy}</button></div>
-          <pre id="a_${i}">${item.negotiation_argument}</pre>
-        </div>
+    (data.negotiation_items || []).forEach((it, i) => {
+      const exp = it.category === 'expected';
+      html += `<div class="card ${exp ? 'exp' : ''}">
+        <small style="font-weight:bold; color:${exp ? '#b45309' : '#b91c1c'};">${exp ? '🟡 Expected by Counterparty' : '🔴 Missing Protection'}</small>
+        <h3 style="margin:4px 0;">${i + 1}. ${it.clause_name} (${it.risk_score}/10)</h3>
+        <p>${it.issue_summary}</p>
+        <div class="box"><div class="head"><span>Model Clause</span><button class="cp" onclick="cpText(this, reportData.negotiation_items[${i}].model_clause)">Copy</button></div><pre>${it.model_clause}</pre></div>
+        <div class="box" style="background:#f0fdf4;"><div class="head"><span>Argument</span><button class="cp" onclick="cpText(this, reportData.negotiation_items[${i}].negotiation_argument)">Copy</button></div><pre>${it.negotiation_argument}</pre></div>
       </div>`;
     });
-
     if (data.summary_email) {
-      html += `<div class="card" style="background:#eff6ff; border-inline-start-color:#2563eb;">
-        <div class="box-head"><span>✉️ Ready-to-Send Negotiation Email (Protective Items Only):</span><button class="btn-copy" onclick="copyText(this, document.getElementById('mail').innerText)">${t.copy}</button></div>
-
-            <pre id="mail">${data.summary_email}</pre>
-      </div>`;
+      html += `<div class="card" style="background:#eff6ff; border-inline-start-color:#2563eb;"><div class="head"><span>✉️ Negotiation Email</span><button class="cp" onclick="cpText(this, reportData.summary_email)">Copy</button></div><pre>${data.summary_email}</pre></div>`;
     }
-    results.innerHTML = html;
+    out.innerHTML = html;
   } catch (e) {
-    results.innerHTML = `<div class="card" style="border-color:red;">Error: ${e.message}</div>`;
+    out.innerHTML = `<div class="card">Error: ${e.message}</div>`;
   } finally {
-    btn.disabled = false;
-    loader.style.display = 'none';
+    btn.disabled = false; spin.style.display = 'none';
   }
 }
 </script>
 </body>
 </html>
-
