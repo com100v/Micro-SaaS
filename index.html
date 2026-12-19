@@ -69,7 +69,9 @@
 </div>
 
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cloudflare.com';
+}
 let lang = 'en', reportData = null;
 
 function flipLang() {
@@ -142,7 +144,9 @@ async function runAudit() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ text, preset: document.getElementById('preset').value, tone: document.getElementById('tone').value })
     });
-    const data = await res.json();
+    const rawText = await res.text();
+    let data;
+    try { data = JSON.parse(rawText); } catch { throw new Error(`Server Error (${res.status}): ${rawText.slice(0, 120) || 'Empty response — check functions/analyze.js'}`); }
     if (data.error) throw new Error(data.error);
     reportData = data;
     document.getElementById('bar').style.display = 'flex';
